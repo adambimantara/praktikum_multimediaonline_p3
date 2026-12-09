@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Perbandingan Transcoding Video FFmpeg CRF | Adam Bimantara (2300016021)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden-focusable">Langsung ke konten utama</a>
+
+  <header class="lab-header border-bottom">
+    <div class="container py-4">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="identity-pill">
+              <span class="identity-label">NIM</span>
+              <strong class="tabular-nums">2300016021</strong>
+            </span>
+            <span class="identity-pill">
+              <span class="identity-label">Nama</span>
+              <strong>Adam Bimantara</strong>
+            </span>
+            <span class="module-pill">Praktikum Modul 3 &bull; Transcoding Video &amp; Scripting FFmpeg</span>
+          </div>
+          <h1 class="h2 fw-bold mb-1 tracking-tight">Analisis Perbandingan Kompresi Video H.264 (CRF 18, 28, 38)</h1>
+          <p class="text-body-secondary mb-0 small">
+            Sumber: <code>input.mp4</code> &bull; Resolusi 1920&times;1080 (16:9) &bull; Codec <code>libx264</code> &bull; Pixel Format <code>yuv420p</code> &bull; Durasi <span class="tabular-nums">13,39</span> detik &bull; Ukuran Awal <span class="tabular-nums">9,24 MB</span> (<span class="tabular-nums">9.236.801</span> byte)
+          </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 align-self-start align-self-lg-center">
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 theme-toggle-btn"
+            aria-pressed="true"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span id="themeToggleLabel">Mode Terang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container py-4 py-lg-5" tabindex="-1">
+    <!-- Panel Kontrol Sinkronisasi Pemutaran -->
+    <section class="sync-panel card border-0 shadow-sm mb-4" aria-labelledby="sync-heading">
+      <div class="card-body p-3 p-md-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-xl-6">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h2 id="sync-heading" class="visually-hidden">Kontrol Sinkronisasi Pemutaran Video</h2>
+
+              <button type="button" id="playAllBtn" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M8 5.14v14l11-7-11-7z"></path>
+                </svg>
+                <span>Putar Semua Bersamaan</span>
+              </button>
+
+              <button type="button" id="pauseAllBtn" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+                </svg>
+                <span>Jeda Semua</span>
+              </button>
+
+              <button type="button" id="resetAllBtn" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Reset ke 00:00</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-6">
+            <div class="d-flex flex-wrap justify-content-xl-end align-items-center gap-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="small text-body-secondary fw-medium">Kecepatan:</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Pilih kecepatan pemutaran">
+                  <button type="button" class="btn btn-outline-secondary speed-btn" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+                  <button type="button" class="btn btn-outline-secondary speed-btn active" data-speed="1" aria-pressed="true">1&times;</button>
+                  <button type="button" class="btn btn-outline-secondary speed-btn" data-speed="1.5" aria-pressed="false">1.5&times;</button>
+                </div>
+              </div>
+
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="loopToggle" checked>
+                <label class="form-check-label small" for="loopToggle">Ulangi otomatis</label>
+              </div>
+
+              <div class="timecode-badge tabular-nums" aria-live="off">
+                <span id="currentTimeLabel">00:00.00</span>
+                <span class="text-body-secondary">/</span>
+                <span id="durationLabel">00:13.39</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="seek-row d-flex flex-column flex-sm-row align-items-sm-center gap-2 pt-1">
+              <label for="syncSeekBar" class="form-label mb-0 small fw-medium text-nowrap">
+                Scrub Posisi Bersama:
+              </label>
+              <input
+                type="range"
+                class="form-range sync-range flex-grow-1"
+                id="syncSeekBar"
+                min="0"
+                max="13.388"
+                step="0.01"
+                value="0"
+                aria-label="Atur posisi detik pemutaran ketiga video secara bersamaan"
+              >
+              <span id="syncStatusText" class="sync-status-pill small text-nowrap" role="status" aria-live="polite">
+                Siap di 00:00.00
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid 3 Kolom Video Berdampingan -->
+    <section class="mb-5" aria-labelledby="comparison-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 id="comparison-heading" class="h4 fw-semibold mb-0">Pemutaran Berdampingan (Rasio 16:9)</h2>
+        <p class="small text-body-secondary mb-0">
+          Geser seekbar di atas atau gunakan tombol sinkronisasi untuk membandingkan detail visual pada detik yang sama.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card CRF 18 -->
+        <div class="col-md-4">
+          <article class="card video-card video-card--crf18 h-100">
+            <div class="card-header d-flex justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="crf-badge crf-badge--18">CRF 18</span>
+                <h3 class="h6 mb-0 fw-semibold">Kualitas Tinggi</h3>
+              </div>
+              <span class="variant-tag text-body-secondary small">Near-Lossless</span>
+            </div>
+
+            <div class="video-frame ratio ratio-16x9">
+              <video
+                id="videoCrf18"
+                class="comparison-video"
+                controls
+                muted
+                playsinline
+                loop
+                preload="metadata"
+                width="1920"
+                height="1080"
+                aria-label="Video hasil transcoding CRF 18"
+              >
+                <source src="video_crf18.mp4" type="video/mp4">
+                Browser Anda tidak mendukung pemutaran video HTML5.
+              </video>
+            </div>
+
+            <div class="card-body d-flex flex-column gap-3">
+              <div class="mini-metrics-grid tabular-nums">
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Ukuran Hasil</span>
+                  <strong class="mini-metric__value">12,08 MB</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Penghematan</span>
+                  <strong class="mini-metric__value text-warning-emphasis">-30,74%</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Waktu Encode</span>
+                  <strong class="mini-metric__value">39,31 dtk</strong>
+                </div>
+              </div>
+              <p class="small text-body-secondary mb-0">
+                <code>video_crf18.mp4</code> &bull; Bitrate ~7.213 kbps. Menjaga tekstur dedaunan dan tepi marka jalan tetap sangat tajam, namun menghasilkan ukuran berkas lebih besar daripada sumber.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Card CRF 28 -->
+        <div class="col-md-4">
+          <article class="card video-card video-card--crf28 h-100">
+            <div class="card-header d-flex justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="crf-badge crf-badge--28">CRF 28</span>
+                <h3 class="h6 mb-0 fw-semibold">Seimbang</h3>
+              </div>
+              <span class="variant-tag text-body-secondary small">Efisiensi Optimal</span>
+            </div>
+
+            <div class="video-frame ratio ratio-16x9">
+              <video
+                id="videoCrf28"
+                class="comparison-video"
+                controls
+                muted
+                playsinline
+                loop
+                preload="metadata"
+                width="1920"
+                height="1080"
+                aria-label="Video hasil transcoding CRF 28"
+              >
+                <source src="video_crf28.mp4" type="video/mp4">
+                Browser Anda tidak mendukung pemutaran video HTML5.
+              </video>
+            </div>
+
+            <div class="card-body d-flex flex-column gap-3">
+              <div class="mini-metrics-grid tabular-nums">
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Ukuran Hasil</span>
+                  <strong class="mini-metric__value">2,96 MB</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Penghematan</span>
+                  <strong class="mini-metric__value text-info-emphasis">+67,99%</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Waktu Encode</span>
+                  <strong class="mini-metric__value">26,70 dtk</strong>
+                </div>
+              </div>
+              <p class="small text-body-secondary mb-0">
+                <code>video_crf28.mp4</code> &bull; Bitrate ~1.764 kbps. Kompromi terbaik antara ukuran ringan dan kejernihan visual; detail utama jalan dan kendaraan tetap jelas.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Card CRF 38 -->
+        <div class="col-md-4">
+          <article class="card video-card video-card--crf38 h-100">
+            <div class="card-header d-flex justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="crf-badge crf-badge--38">CRF 38</span>
+                <h3 class="h6 mb-0 fw-semibold">Kompresi Ekstrem</h3>
+              </div>
+              <span class="variant-tag text-body-secondary small">Ukuran Minimal</span>
+            </div>
+
+            <div class="video-frame ratio ratio-16x9">
+              <video
+                id="videoCrf38"
+                class="comparison-video"
+                controls
+                muted
+                playsinline
+                loop
+                preload="metadata"
+                width="1920"
+                height="1080"
+                aria-label="Video hasil transcoding CRF 38"
+              >
+                <source src="video_crf38.mp4" type="video/mp4">
+                Browser Anda tidak mendukung pemutaran video HTML5.
+              </video>
+            </div>
+
+            <div class="card-body d-flex flex-column gap-3">
+              <div class="mini-metrics-grid tabular-nums">
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Ukuran Hasil</span>
+                  <strong class="mini-metric__value">0,79 MB</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Penghematan</span>
+                  <strong class="mini-metric__value text-success-emphasis">+91,41%</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric__label">Waktu Encode</span>
+                  <strong class="mini-metric__value">20,63 dtk</strong>
+                </div>
+              </div>
+              <p class="small text-body-secondary mb-0">
+                <code>video_crf38.mp4</code> &bull; Bitrate ~471 kbps. Penghematan ruang maksimal dan encode tercepat, namun detail halus tampak kabur dan berartefak blok.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Metrik Perbandingan -->
+    <section class="mb-4" aria-labelledby="table-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 id="table-heading" class="h4 fw-semibold mb-0">Tabel Metrik Perbandingan Transcoding</h2>
+        <span class="small text-body-secondary">Pengukuran langsung dari berkas lokal dan eksekusi <code>time ffmpeg -y</code></span>
+      </div>
+
+      <div class="card metrics-table-card border-0 shadow-sm">
+        <div class="table-responsive" tabindex="0" role="region" aria-labelledby="table-heading">
+          <table class="table table-hover align-middle mb-0 metrics-table">
+            <caption class="px-3 py-2 small text-body-secondary">
+              Perbandingan ukuran berkas, persentase penghematan terhadap <code>input.mp4</code> (9.236.801 byte / 9,24 MB), waktu eksekusi encoding (real), dan pengamatan visual untuk CRF 18, CRF 28, dan CRF 38.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Varian / Parameter CRF</th>
+                <th scope="col">Ukuran Berkas (Original vs Hasil)</th>
+                <th scope="col">Persentase Penghematan</th>
+                <th scope="col">Waktu Eksekusi Encoding (detik)</th>
+                <th scope="col">Catatan Pengamatan Visual</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="crf-badge crf-badge--18">CRF 18</span>
+                    <span class="fw-semibold"><code>video_crf18.mp4</code></span>
+                  </div>
+                  <div class="small text-body-secondary"><code>-vcodec libx264 -crf 18 -pix_fmt yuv420p</code></div>
+                </th>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">9,24 MB &rarr; 12,08 MB</div>
+                  <div class="small text-body-secondary">9.236.801 B &rarr; 12.075.937 B (11,52 MiB)</div>
+                </td>
+                <td class="tabular-nums">
+                  <span class="saving-pill saving-pill--negative">-30,74%</span>
+                  <div class="small text-body-secondary mt-1">Bertambah +2,84 MB</div>
+                </td>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">39,31 detik</div>
+                  <div class="small text-body-secondary">real 39,312 s</div>
+                </td>
+                <td>
+                  Kualitas gambar sangat tajam dan nyaris identik dengan sumber asli. Tekstur halus kanopi hutan, garis marka jalan tol, serta kendaraan kecil terdefinisi jelas tanpa artefak blok kompresi maupun <em>banding</em> pada gradasi langit.
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="crf-badge crf-badge--28">CRF 28</span>
+                    <span class="fw-semibold"><code>video_crf28.mp4</code></span>
+                  </div>
+                  <div class="small text-body-secondary"><code>-vcodec libx264 -crf 28 -pix_fmt yuv420p</code></div>
+                </th>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">9,24 MB &rarr; 2,96 MB</div>
+                  <div class="small text-body-secondary">9.236.801 B &rarr; 2.956.410 B (2,82 MiB)</div>
+                </td>
+                <td class="tabular-nums">
+                  <span class="saving-pill saving-pill--balanced">+67,99%</span>
+                  <div class="small text-body-secondary mt-1">Hemat 6,28 MB</div>
+                </td>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">26,70 detik</div>
+                  <div class="small text-body-secondary">real 26,698 s</div>
+                </td>
+                <td>
+                  Keseimbangan terbaik antara ukuran dan mutu visual. Struktur jalan, area peristirahatan, dan kendaraan masih tampak bersih dan nyaman ditonton; pelembutan tekstur hanya sedikit terlihat pada dedaunan rapat di area kejauhan.
+                </td>
+              </tr>
+
+              <tr>
+                <th scope="row">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="crf-badge crf-badge--38">CRF 38</span>
+                    <span class="fw-semibold"><code>video_crf38.mp4</code></span>
+                  </div>
+                  <div class="small text-body-secondary"><code>-vcodec libx264 -crf 38 -pix_fmt yuv420p</code></div>
+                </th>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">9,24 MB &rarr; 0,79 MB</div>
+                  <div class="small text-body-secondary">9.236.801 B &rarr; 793.115 B (774,53 KiB)</div>
+                </td>
+                <td class="tabular-nums">
+                  <span class="saving-pill saving-pill--max">+91,41%</span>
+                  <div class="small text-body-secondary mt-1">Hemat 8,44 MB</div>
+                </td>
+                <td class="tabular-nums">
+                  <div class="fw-semibold">20,63 detik</div>
+                  <div class="small text-body-secondary">real 20,628 s</div>
+                </td>
+                <td>
+                  Degradasi visual tampak signifikan: detail pepohonan berubah menjadi bercak halus/blok (<em>macroblocking</em>), tepi bangunan dan kendaraan kecil tampak kabur, serta muncul artefak kompresi pada area bertekstur tinggi.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ringkasan Teknis Perintah FFmpeg -->
+    <section class="card border-0 shadow-sm command-summary-card" aria-labelledby="cmd-heading">
+      <div class="card-body p-3 p-md-4">
+        <h2 id="cmd-heading" class="h6 fw-semibold mb-2">Perintah FFmpeg yang Dieksekusi</h2>
+        <p class="small text-body-secondary mb-3">
+          Semakin rendah nilai CRF, semakin tinggi bitrate target kualitas (CRF 18 menghasilkan ~7,21 Mbps dibanding input ~5,52 Mbps, sehingga ukuran file membesar 30,74% dan durasi encode lebih lama). Sebaliknya, menaikkan CRF ke 28 dan 38 menurunkan ukuran berkas secara drastis sekaligus mempercepat proses encoding.
+        </p>
+        <pre class="command-pre mb-0" role="region" aria-label="Daftar perintah FFmpeg" tabindex="0"><code>time ffmpeg -y -i input.mp4 -vcodec libx264 -crf 18 -pix_fmt yuv420p video_crf18.mp4
+time ffmpeg -y -i input.mp4 -vcodec libx264 -crf 28 -pix_fmt yuv420p video_crf28.mp4
+time ffmpeg -y -i input.mp4 -vcodec libx264 -crf 38 -pix_fmt yuv420p video_crf38.mp4</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-top py-3 mt-4">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-body-secondary">
+      <span>Praktikum Modul 3 &mdash; Transcoding Video &amp; Scripting FFmpeg</span>
+      <span>Adam Bimantara &bull; NIM 2300016021</span>
+    </div>
+  </footer>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="script.js"></script>
+</body>
+</html>
